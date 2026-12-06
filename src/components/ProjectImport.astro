@@ -1,0 +1,89 @@
+---
+// Owner-only tool. Rendered only by `npm run dev` (localhost); production builds omit it entirely.
+---
+
+{import.meta.env.DEV && (
+  <div class="import-tool">
+    <button type="button" class="button button-dark" id="import-open">Import projects</button>
+    <dialog id="import-dialog">
+      <form id="import-form" method="dialog">
+        <h3>Import projects</h3>
+        <p class="hint">
+          <b>CSV</b>: one project per row. Columns: <code>title, description, category, tags, order, image, imageAlt, demo, repo, body</code>.
+          <b>PDF</b>: one project per file, with lines like <code>Title: …</code>, <code>Description: …</code>, <code>Tags: a, b</code>, then <code>Details:</code> and the write-up.
+        </p>
+        <label>Data file (.csv or .pdf)<input type="file" id="import-file" accept=".csv,.pdf" required /></label>
+        <label>Cover image(s)<input type="file" id="import-images" accept="image/*" multiple /></label>
+        <p class="hint">In a CSV, the <code>image</code> column names the file (e.g. <code>app.png</code>). With one project, a single image is used automatically.</p>
+        <label class="check"><input type="checkbox" id="import-overwrite" /> Overwrite projects that already exist</label>
+        <p id="import-status" role="status"></p>
+        <div class="actions">
+          <button type="button" class="button" id="import-cancel">Close</button>
+          <button type="submit" class="button button-dark" id="import-submit">Import</button>
+        </div>
+      </form>
+    </dialog>
+  </div>
+)}
+
+<style>
+  .import-tool { margin-left: auto; }
+  dialog { border: 1px solid var(--color-line); border-radius: 6px; background: var(--color-paper); color: var(--color-ink); padding: 28px; width: min(560px, 92vw); margin: auto; }
+  dialog::backdrop { background: rgb(20 30 22 / .5); }
+  h3 { font-family: var(--font-display); font-size: 24px; margin: 0 0 12px; }
+  label { display: grid; gap: 6px; margin: 14px 0 0; font-size: 13px; font-weight: 500; }
+  .check { display: flex; align-items: center; gap: 8px; }
+  .hint { font-size: 12.5px; color: var(--color-muted); line-height: 1.5; margin: 10px 0 0; }
+  code { font-size: 12px; background: #ecefe3; padding: 1px 4px; border-radius: 2px; }
+  #import-status { margin: 14px 0 0; font-size: 13px; white-space: pre-line; min-height: 1em; }
+  .actions { display: flex; justify-content: flex-end; gap: 10px; margin-top: 20px; }
+  .actions .button:not(.button-dark) { border: 1px solid var(--color-line); }
+</style>
+
+<script>
+  if (import.meta.env.DEV) {
+    const $ = <T extends HTMLElement>(id: string) => document.getElementById(id) as T;
+    const dialog = $<HTMLDialogElement>("import-dialog");
+    const status = $("import-status");
+    const toBase64 = (file: File) =>
+      new Promise<string>((resolve, reject) => {
+        const reader = new FileReader();
+        reader.onload = () => resolve(String(reader.result).split(",")[1] ?? "");
+        reader.onerror = () => reject(reader.error);
+        reader.readAsDataURL(file);
+      });
+
+    $("import-open")?.addEventListener("click", () => dialog.showModal());
+    $("import-cancel")?.addEventListener("click", () => dialog.close());
+    $("import-form")?.addEventListener("submit", async (event) => {
+      event.preventDefault();
+      const file = $<HTMLInputElement>("import-file").files?.[0];
+      if (!file) return;
+      const submit = $<HTMLButtonElement>("import-submit");
+      submit.disabled = true;
+      status.textContent = "Importing…";
+      try {
+        const images = await Promise.all(
+          [...($<HTMLInputElement>("import-images").files ?? [])].map(async (f) => ({ name: f.name, data: await toBase64(f) })),
+        );
+        const response = await fetch("/__import-projects", {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({
+            file: { name: file.name, data: await toBase64(file) },
+            images,
+            overwrite: $<HTMLInputElement>("import-overwrite").checked,
+          }),
+        });
+        const result = await response.json();
+        if (!response.ok) throw new Error(result.error || "Import failed.");
+        status.textContent = result.results.map((r: { title: string; status: string; note: string }) => `${r.status === "added" ? "✓" : "–"} ${r.title}: ${r.status} (${r.note})`).join("\n") + "\n\nThe page will reload to show the changes.";
+        setTimeout(() => location.reload(), 1800);
+      } catch (error) {
+        status.textContent = `Error: ${(error as Error).message}`;
+      } finally {
+        submit.disabled = false;
+      }
+    });
+  }
+</script>

@@ -71,26 +71,6 @@ filterButtons.forEach((button) => {
   });
 });
 
-document.querySelectorAll<HTMLButtonElement>("[data-project-open]").forEach((button) => {
-  button.addEventListener("click", () => {
-    const dialog = document.getElementById(button.dataset.projectOpen ?? "");
-    if (dialog instanceof HTMLDialogElement) {
-      dialog.showModal();
-      document.body.classList.add("dialog-open");
-    }
-  });
-});
-
-document.querySelectorAll<HTMLDialogElement>(".project-dialog").forEach((dialog) => {
-  dialog.querySelector<HTMLButtonElement>("[data-dialog-close]")?.addEventListener("click", () => dialog.close());
-  dialog.addEventListener("close", () => document.body.classList.remove("dialog-open"));
-  dialog.addEventListener("click", (event) => {
-    if (event.target !== dialog) return;
-    const bounds = dialog.getBoundingClientRect();
-    if (event.clientX < bounds.left || event.clientX > bounds.right || event.clientY < bounds.top || event.clientY > bounds.bottom) dialog.close();
-  });
-});
-
 const copyButton = document.querySelector<HTMLButtonElement>(".copy-email");
 if (copyButton && navigator.clipboard && window.isSecureContext) {
   copyButton.hidden = false;

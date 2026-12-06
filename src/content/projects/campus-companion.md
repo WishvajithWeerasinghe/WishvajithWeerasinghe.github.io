@@ -1,7 +1,7 @@
 ---
 title: Campus companion
 description: A concept for a calmer student life. Tasks, notes, and the week ahead, together.
-category: Web
+category: "Web Development"
 tags: [Dashboard, UI concept]
 order: 2
 artwork: planner

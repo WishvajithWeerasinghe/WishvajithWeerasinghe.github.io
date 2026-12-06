@@ -8,13 +8,16 @@ import { glob } from "astro/loaders";
 export const iconNames = ["code", "sparkles", "compass", "trophy", "award", "people", "mail", "arrow", "diagonal"] as const;
 const icon = z.enum(iconNames);
 
+// The only project categories (and the order of the filter buttons).
+export const projectCategories = ["AI & ML", "Embedded Systems", "Web Development"] as const;
+
 const projects = defineCollection({
   loader: glob({ pattern: "[^_]*.md", base: "./src/content/projects" }),
   schema: ({ image }) =>
     z.object({
       title: z.string(),
       description: z.string(),
-      category: z.string(),
+      category: z.enum(projectCategories),
       tags: z.array(z.string()).default([]),
       order: z.number().default(100),
       image: image().optional(),

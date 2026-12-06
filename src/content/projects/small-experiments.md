@@ -1,7 +1,7 @@
 ---
 title: Small experiments
 description: A little playground for big questions. Exploring what code and curiosity can do.
-category: Experiments
+category: "Web Development"
 tags: [Creative coding, AI concepts]
 order: 3
 artwork: terminal

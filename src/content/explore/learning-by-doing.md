@@ -1,7 +1,7 @@
 ---
-title: Learning by doing
+title: Formula Student Ruhuna
 icon: compass
-note: There’s always something new
+note: How the control system of a formula student car programmed
 order: 3
 ---
 

@@ -3,7 +3,7 @@
 # The file name becomes the project's id, so use lowercase-with-dashes.
 title: My new project
 description: One or two sentences shown on the card.
-category: Web            # Any word. New categories get their own filter button.
+category: Web Development   # Exactly one of: AI & ML, Embedded Systems, Web Development
 tags: [React, Node.js]   # The first tag also shows above the title.
 order: 10                # Lower numbers show first.
 

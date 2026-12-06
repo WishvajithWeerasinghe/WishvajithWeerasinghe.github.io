@@ -3,8 +3,10 @@ import Layout from "../layouts/Layout.astro";
 import Hero from "../components/Hero.astro";
 import Icon from "../components/Icon.astro";
 import ProjectCard from "../components/ProjectCard.astro";
+import ProjectImport from "../components/ProjectImport.astro";
 import AchievementItem from "../components/AchievementItem.astro";
 import { getCollection } from "astro:content";
+import { projectCategories } from "../content.config";
 import { site } from "../data/site";
 
 // Content comes from src/content/<section>/*.md — add a file there to add an item.
@@ -13,7 +15,7 @@ const visible = <T extends { data: { draft: boolean; order: number } }>(items: T
 const projects = visible(await getCollection("projects"));
 const interests = visible(await getCollection("explore"));
 const achievements = visible(await getCollection("achievements"));
-const projectFilters = ["All work", ...new Set(projects.map((project) => project.data.category))];
+const projectFilters = ["All work", ...projectCategories.filter((category) => projects.some((project) => project.data.category === category))];
 
 const socials = [
   { label: "GitHub", href: site.github },
@@ -26,7 +28,7 @@ const socials = [
 
   <section id="projects" class="section projects-section container" aria-labelledby="projects-title">
     <div class="section-heading"><div><p class="eyebrow"><span class="section-number"></span> Projects</p><h2 id="projects-title">Ideas, made real<span class="accent">.</span></h2></div><p>A few things built with intention. And a few ideas for what comes next.</p></div>
-    <div class="projects-toolbar"><div class="project-filters" role="group" aria-label="Filter projects" hidden>{projectFilters.map((filter, index) => <button type="button" data-filter={filter} aria-pressed={index === 0}>{filter}<span>{filter === "All work" ? projects.length : projects.filter((project) => project.data.category === filter).length}</span></button>)}</div><p class="project-count" aria-live="polite" aria-atomic="true">{projects.length} {projects.length === 1 ? "project" : "projects"} to explore</p></div>
+    <div class="projects-toolbar"><div class="project-filters" role="group" aria-label="Filter projects" hidden>{projectFilters.map((filter, index) => <button type="button" data-filter={filter} aria-pressed={index === 0}>{filter}<span>{filter === "All work" ? projects.length : projects.filter((project) => project.data.category === filter).length}</span></button>)}</div><p class="project-count" aria-live="polite" aria-atomic="true">{projects.length} {projects.length === 1 ? "project" : "projects"} to explore</p><ProjectImport /></div>
     <div class="project-grid">{projects.map((project, index) => <ProjectCard project={project} index={index} />)}</div>
   </section>
 

@@ -1,7 +1,7 @@
 ---
 title: A personal space
 description: A home for my work, interests, and everything in between. You’re looking at it.
-category: Web
+category: "Web Development"
 tags: [Astro, Tailwind CSS, Design]
 order: 1
 artwork: portfolio
