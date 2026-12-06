@@ -36,6 +36,8 @@ const explore = defineCollection({
     title: z.string(),
     icon: icon.default("sparkles"),
     note: z.string().default(""),
+    image: z.string().url().optional(),
+    imageAlt: z.string().optional(),
     order: z.number().default(100),
     draft: z.boolean().default(false),
   }),

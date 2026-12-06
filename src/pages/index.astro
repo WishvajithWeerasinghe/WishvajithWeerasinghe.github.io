@@ -35,7 +35,7 @@ const socials = [
   <section id="explore" class="explore-section" aria-labelledby="explore-title">
     <div class="container section">
       <div class="section-heading"><div><p class="eyebrow"><span class="section-number"></span>Beyond the projects</p><h2 id="explore-title">Follow the curiosity<span>.</span></h2></div><p>Interests, rabbit holes, and the things that keep me asking “what if?”</p></div>
-      <div class="interests-grid">{interests.map((interest, index) => <article class="interest-card"><div class="interest-top"><Icon name={interest.data.icon} size={29} /><span>{String(index + 1).padStart(2, "0")}</span></div><h3>{interest.data.title}</h3><p>{interest.body?.trim()}</p>{interest.data.note && <span class="interest-note">{interest.data.note}<Icon name="diagonal" size={15} /></span>}</article>)}</div>
+      <div class="interests-grid">{interests.map((interest, index) => <article class="interest-card"><div class="interest-top"><Icon name={interest.data.icon} size={29} /><span>{String(index + 1).padStart(2, "0")}</span></div><h3>{interest.data.title}</h3>{interest.data.image && <img class="interest-image" src={interest.data.image} alt={interest.data.imageAlt ?? interest.data.title} loading="lazy" referrerpolicy="no-referrer" />}<p>{interest.body?.trim()}</p>{interest.data.note && <span class="interest-note">{interest.data.note}<Icon name="diagonal" size={15} /></span>}</article>)}</div>
       <div class="explore-footnote"><span class="small-star">✳</span><p>{site.about}</p><span class="handwritten">Still figuring things out.<br />Enjoying the process.</span></div>
     </div>
   </section>
