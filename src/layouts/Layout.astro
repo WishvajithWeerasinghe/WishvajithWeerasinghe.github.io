@@ -1,6 +1,7 @@
 ---
 import "../styles/global.css";
 import Icon from "../components/Icon.astro";
+import DevEditor from "../components/DevEditor.astro";
 import { site, navigation } from "../data/site";
 
 interface Props { title?: string; description?: string; }
@@ -45,5 +46,6 @@ const to = (href: string) => (Astro.url.pathname === root ? href : `${root}${hre
       <a href={to("#home")} class="back-to-top">Back to top<Icon name="arrow" size={17} /></a>
     </footer>
     <script src="../scripts/portfolio.ts"></script>
+    {import.meta.env.DEV && <DevEditor />}
   </body>
 </html>

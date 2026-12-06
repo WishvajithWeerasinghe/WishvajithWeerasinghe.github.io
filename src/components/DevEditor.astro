@@ -1,0 +1,223 @@
+---
+// Dev-only visual editor. Rendered by Layout.astro only while running `npm run dev`.
+---
+
+<style is:global>
+  .dev-editor { position: fixed; right: 18px; bottom: 18px; z-index: 99999; display: flex; gap: 8px; font: 500 13px/1 system-ui, sans-serif; }
+  .dev-editor button { border: 0; border-radius: 999px; padding: 11px 16px; cursor: pointer; background: #1d2619; color: #f3f1e4; box-shadow: 0 4px 18px rgba(0,0,0,.25); font: inherit; }
+  .dev-editor button.primary { background: #c8a24a; color: #1d2619; }
+  .dev-editor button:disabled { opacity: .5; cursor: default; }
+  .dev-editor [hidden] { display: none; }
+  .dev-toast { position: fixed; left: 50%; bottom: 74px; transform: translateX(-50%); z-index: 99999; background: #1d2619; color: #f3f1e4; padding: 10px 16px; border-radius: 8px; font: 13px system-ui, sans-serif; }
+  [data-editing] [data-edit] { outline: 1px dashed #c8a24a; outline-offset: 3px; cursor: text; }
+  [data-editing] [data-edit]:hover, [data-editing] [data-edit]:focus { outline: 2px solid #c8a24a; }
+  .dev-md-edit { display: block; margin: 10px 0; padding: 7px 12px; border: 1px dashed #c8a24a; border-radius: 6px; background: transparent; color: inherit; font: 500 12px system-ui, sans-serif; cursor: pointer; }
+  .dev-md-box { grid-column: 1 / -1; width: 100%; min-width: 0; }
+  .dev-md-bar { display: flex; align-items: center; flex-wrap: wrap; gap: 6px; margin-bottom: 6px; font: 14px system-ui, sans-serif; }
+  .dev-md-bar button, .dev-md-bar select { height: 32px; width: auto; padding: 0 12px; border: 1px solid #c8a24a; border-radius: 6px; background: #fff; color: #222; cursor: pointer; font: inherit; }
+  .dev-md-bar button:hover, .dev-md-bar select:hover { background: #f6ecd0; }
+  .dev-md-area { width: 100%; min-height: 360px; display: block; padding: 14px; border: 2px solid #c8a24a; border-radius: 8px; font: 14px/1.7 ui-monospace, monospace; background: #fff; color: #222; box-sizing: border-box; }
+</style>
+
+<div class="dev-editor" data-dev-editor>
+  <button type="button" class="primary" data-act="save" hidden>Save changes</button>
+  <button type="button" data-act="discard" hidden>Discard</button>
+  <button type="button" data-act="toggle">✎ Edit page</button>
+</div>
+
+<script is:inline>
+  (() => {
+    const ui = document.querySelector("[data-dev-editor]");
+    const btn = (name) => ui.querySelector(`[data-act="${name}"]`);
+    const dirty = new Map(); // "file|field" -> { file, field, value }
+    let editing = false;
+
+    const fields = () => [...document.querySelectorAll("[data-edit]")];
+    const isMd = (el) => el.dataset.editMode === "markdown";
+    const readText = (el) => (el.textContent || "").replace(/\s+/g, " ").trim();
+
+    function toast(message) {
+      const node = document.createElement("div");
+      node.className = "dev-toast";
+      node.textContent = message;
+      document.body.append(node);
+      setTimeout(() => node.remove(), 2800);
+    }
+
+    function refresh() {
+      btn("save").hidden = btn("discard").hidden = !editing || dirty.size === 0;
+      btn("save").textContent = `Save changes (${dirty.size})`;
+      btn("toggle").textContent = editing ? "Done editing" : "✎ Edit page";
+    }
+
+    function mark(el, value) {
+      const key = `${el.dataset.file}|${el.dataset.edit}`;
+      dirty.set(key, { file: el.dataset.file, field: el.dataset.edit, value });
+      refresh();
+    }
+
+    // Formatting toolbar for the markdown textarea. Bold/italic use markdown;
+    // underline and size use inline HTML, which markdown passes through.
+    const SIZES = { "Small": "0.85em", "Large": "1.25em", "X-Large": "1.6em", "Huge": "2.1em" };
+    const TAG_RE = /<\/?u>|<span style="font-size:[^"]*">|<\/span>|\*\*|\*/g;
+
+    function wrap(area, before, after) {
+      const { value, selectionStart: s0, selectionEnd: e0 } = area;
+      let s = s0, e = e0;
+      while (s < e && /\s/.test(value[s])) s++;       // keep markers off the edges
+      while (e > s && /\s/.test(value[e - 1])) e--;
+      const selected = value.slice(s, e);
+      const outside = value.slice(s - before.length, s) === before && value.slice(e, e + after.length) === after;
+      let next, from, to;
+      if (outside) {                                   // already wrapped -> unwrap
+        next = value.slice(0, s - before.length) + selected + value.slice(e + after.length);
+        from = s - before.length; to = from + selected.length;
+      } else {
+        next = value.slice(0, s) + before + selected + after + value.slice(e);
+        from = s + before.length; to = from + selected.length;
+      }
+      area.value = next;
+      area.setSelectionRange(from, to);
+      area.focus();
+      area.dispatchEvent(new Event("input"));
+    }
+
+    function clearFormatting(area) {
+      const { value, selectionStart: s, selectionEnd: e } = area;
+      const cleaned = value.slice(s, e).replace(TAG_RE, "");
+      area.value = value.slice(0, s) + cleaned + value.slice(e);
+      area.setSelectionRange(s, s + cleaned.length);
+      area.focus();
+      area.dispatchEvent(new Event("input"));
+    }
+
+    function toolbar(area) {
+      const bar = document.createElement("div");
+      bar.className = "dev-md-bar";
+      const add = (html, title, fn) => {
+        const b = document.createElement("button");
+        b.type = "button"; b.innerHTML = html; b.title = title;
+        b.addEventListener("mousedown", (e) => e.preventDefault()); // keep the selection
+        b.addEventListener("click", fn);
+        bar.append(b);
+      };
+      add("<b>B</b>", "Bold (Ctrl+B)", () => wrap(area, "**", "**"));
+      add("<i>I</i>", "Italic (Ctrl+I)", () => wrap(area, "*", "*"));
+      add("<u>U</u>", "Underline (Ctrl+U)", () => wrap(area, "<u>", "</u>"));
+      const size = document.createElement("select");
+      size.title = "Text size";
+      size.innerHTML = `<option value="">Size…</option>` + Object.entries(SIZES).map(([n, v]) => `<option value="${v}">${n}</option>`).join("");
+      size.addEventListener("change", () => {
+        if (size.value) wrap(area, `<span style="font-size:${size.value}">`, "</span>");
+        size.value = "";
+      });
+      bar.append(size);
+      add("↵ Blank line", "Insert an empty line (also kept if you press Enter several times)", () => {
+        const p = area.selectionEnd;
+        area.setRangeText("\n\n<br>\n\n", p, p, "end");
+        area.focus();
+        area.dispatchEvent(new Event("input"));
+      });
+      add("Clear","Remove formatting from selection", () => clearFormatting(area));
+      area.addEventListener("keydown", (e) => {
+        if (!(e.ctrlKey || e.metaKey)) return;
+        const k = e.key.toLowerCase();
+        if (k === "b") { e.preventDefault(); wrap(area, "**", "**"); }
+        else if (k === "i") { e.preventDefault(); wrap(area, "*", "*"); }
+        else if (k === "u") { e.preventDefault(); wrap(area, "<u>", "</u>"); }
+      });
+      return bar;
+    }
+
+    function openMarkdown(el, trigger) {
+      trigger.disabled = true;
+      fetch(`/__edit-content?file=${encodeURIComponent(el.dataset.file)}`)
+        .then((r) => r.json())
+        .then(({ body, error }) => {
+          if (error) throw new Error(error);
+          const area = document.createElement("textarea");
+          area.className = "dev-md-area";
+          area.value = body;
+          area.addEventListener("input", () => mark(el, area.value));
+          el.hidden = true;
+          const box = document.createElement("div");
+          box.className = "dev-md-box";
+          box.append(toolbar(area), area);
+          el.after(box);
+          trigger.remove();
+          area.focus();
+        })
+        .catch((e) => { trigger.disabled = false; toast(e.message); });
+    }
+
+    function setEditing(on) {
+      editing = on;
+      document.documentElement.toggleAttribute("data-editing", on);
+      for (const el of fields()) {
+        if (isMd(el)) {
+          if (on && !el.nextElementSibling?.matches(".dev-md-edit, .dev-md-box")) {
+            const trigger = document.createElement("button");
+            trigger.type = "button";
+            trigger.className = "dev-md-edit";
+            trigger.textContent = "✎ Edit body text (markdown)";
+            trigger.addEventListener("click", () => openMarkdown(el, trigger));
+            el.after(trigger);
+          }
+        } else if (on) el.setAttribute("contenteditable", "true");
+        else el.removeAttribute("contenteditable");
+      }
+      refresh();
+    }
+
+    document.addEventListener("input", (e) => {
+      const el = e.target.closest?.("[data-edit]");
+      if (editing && el && !isMd(el)) mark(el, readText(el));
+    });
+    // Single-line fields: Enter finishes the edit instead of adding a line break.
+    document.addEventListener("keydown", (e) => {
+      if (editing && e.key === "Enter" && e.target.closest?.("[data-edit]:not([data-edit-mode])")) { e.preventDefault(); e.target.blur(); }
+    });
+    // Paste as plain text only.
+    document.addEventListener("paste", (e) => {
+      if (editing && e.target.closest?.("[data-edit][contenteditable]")) {
+        e.preventDefault();
+        document.execCommand("insertText", false, e.clipboardData.getData("text/plain").replace(/\s+/g, " "));
+      }
+    });
+    // Don't navigate away when clicking a card or link while editing.
+    document.addEventListener("click", (e) => {
+      if (editing && e.target.closest?.("a") && !e.target.closest("[data-dev-editor]")) e.preventDefault();
+    }, true);
+    window.addEventListener("beforeunload", (e) => { if (dirty.size) e.preventDefault(); });
+
+    ui.addEventListener("click", async (e) => {
+      const act = e.target.closest("[data-act]")?.dataset.act;
+      if (act === "toggle") {
+        if (editing && dirty.size && !confirm("You have unsaved changes. Leave edit mode and discard them?")) return;
+        if (editing && dirty.size) { dirty.clear(); return location.reload(); }
+        setEditing(!editing);
+      } else if (act === "discard") {
+        dirty.clear();
+        location.reload();
+      } else if (act === "save") {
+        btn("save").disabled = true;
+        const byFile = new Map();
+        for (const { file, field, value } of dirty.values()) byFile.set(file, { ...byFile.get(file), [field]: value });
+        try {
+          for (const [file, changes] of byFile) {
+            const r = await fetch("/__edit-content", { method: "POST", body: JSON.stringify({ file, changes }) });
+            const data = await r.json();
+            if (!r.ok) throw new Error(data.error || "Save failed");
+          }
+          dirty.clear();
+          toast("Saved to your content files.");
+          setTimeout(() => location.reload(), 500);
+        } catch (err) {
+          btn("save").disabled = false;
+          toast(err.message);
+        }
+      }
+    });
+    refresh();
+  })();
+</script>

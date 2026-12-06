@@ -2,6 +2,7 @@
 import type { CollectionEntry } from "astro:content";
 import Icon from "./Icon.astro";
 import ProjectArtwork from "./ProjectArtwork.astro";
+import { editable } from "../data/edit";
 
 interface Props { project: CollectionEntry<"projects">; index: number; }
 const { project, index } = Astro.props;
@@ -17,7 +18,7 @@ const href = `${import.meta.env.BASE_URL}projects/${id}/`;
     {sample && <span class="sample-label">Sample concept</span>}
   </a>
   <div class="project-meta"><span>{String(index + 1).padStart(2, "0")} / {category}</span>{tags[0] && <span>{tags[0]}</span>}</div>
-  <h3><a href={href}>{title}<Icon name="diagonal" size={22} /></a></h3>
-  <p>{description}</p>
+  <h3><a href={href}><span {...editable(`projects/${id}.md`, "title")}>{title}</span><Icon name="diagonal" size={22} /></a></h3>
+  <p {...editable(`projects/${id}.md`, "description")}>{description}</p>
   {tags.length > 0 && <ul class="project-tags" aria-label="Technologies and topics">{tags.map((tag) => <li>{tag}</li>)}</ul>}
 </article>
