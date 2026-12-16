@@ -25,6 +25,7 @@ const projects = defineCollection({
       hoverVideo: z.string().optional(),
       artwork: z.enum(["portfolio", "planner", "terminal"]).optional(),
       sample: z.boolean().default(false),
+      linkedin: z.string().url().optional(),
       repo: z.string().url().optional(),
       demo: z.string().url().optional(),
       draft: z.boolean().default(false),
