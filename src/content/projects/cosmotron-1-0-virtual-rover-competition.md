@@ -4,6 +4,9 @@ description: "An award-winning virtual space robotics competition that enables s
 category: "Embedded Systems"
 tags: ["Webots", "Space Robotics", "Rover Simulation", "Autonomous Systems", "STEM", "Technical Leadership", "Engineering Education"]
 order: 3
+image: "../../assets/cosmotron-cover.png"
+imageAlt: "Webots simulation of the rover on a Mars-like surface next to its camera optimization mask and controller code."
+hoverVideo: "media/cosmotron.mp4"
 ---
 
 ## Project Overview
