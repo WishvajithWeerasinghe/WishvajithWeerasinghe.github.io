@@ -4,6 +4,8 @@ description: "A retro Snake game built from scratch using C++, Raylib and core d
 category: "Embedded Systems"
 tags: ["C++", "Raylib", "Data Structures", "Algorithms", "FIFO Queue", "2D Grid", "Game Development", "GUI"]
 order: 2
+image: "../../assets/snake-plus-plus-cover.png"
+imageAlt: "SNAKE++ gameplay with a green snake on a dark grid, score, best score, level and length shown above the board."
 repo: "https://github.com/WishvajithWeerasinghe/snakeplusplus-main"
 ---
 
