@@ -1,49 +1,101 @@
 ---
 import { Image } from "astro:assets";
 import type { CollectionEntry } from "astro:content";
-interface Props { project: CollectionEntry<"projects">; }
-const { title, image, imageAlt, artwork } = Astro.props.project.data;
+interface Props { project: CollectionEntry<"projects">; standalone?: boolean; }
+const { title, image, imageAlt, artwork, hoverVideo } = Astro.props.project.data;
 // A screenshot wins; otherwise use a built-in illustration; otherwise a simple title card.
 const kind = image ? "image" : (artwork ?? "plain");
 ---
 
-{image ? (
-  <div class="project-artwork artwork-image">
-    <Image src={image} alt={imageAlt ?? ""} widths={[400, 800]} sizes="(max-width: 760px) 90vw, 33vw" format="webp" class="project-screenshot" />
+<div class:list={["project-artwork", `artwork-${kind}`]}
+  tabindex={Astro.props.standalone && hoverVideo ? 0 : undefined}
+  role={Astro.props.standalone && hoverVideo ? "group" : undefined}
+  aria-label={Astro.props.standalone && hoverVideo ? `${title} preview` : undefined}
+  aria-hidden={!image && !(Astro.props.standalone && hoverVideo) ? "true" : undefined}>
+  <div class="project-cover-panel">
+    {image && (
+      <Image src={image} alt={imageAlt ?? ""} widths={[400, 800]} sizes="(max-width: 760px) 90vw, 33vw" format="webp" class="project-screenshot" />
+    )}
+    {kind === "plain" && <div class="plain-artwork"><span>✳</span><strong>{title}</strong></div>}
+    {kind === "portfolio" && (
+      <div class="mini-browser">
+        <div class="browser-top"><span class="browser-dots"><i></i><i></i><i></i></span><span>my little corner of the internet</span></div>
+        <div class="mini-portfolio">
+          <div class="mini-nav"><b>W.</b><span>Work &nbsp; About &nbsp; Connect</span></div>
+          <span class="mini-eyebrow">DESIGN. DEVELOP. DISCOVER.</span>
+          <strong>Made of<br />curiosity<span>.</span></strong>
+          <span class="mini-star"></span>
+          <div class="mini-bottom"><span>Ideas into experiences.</span><span>↗</span></div>
+        </div>
+      </div>
+    )}
+    {kind === "planner" && (
+      <div class="planner-window">
+        <div class="planner-sidebar"><span>c<span class="planner-dot">.</span></span><i class="selected"></i><i></i><i></i><i></i></div>
+        <div class="planner-main">
+          <div class="planner-heading"><div><small>LET’S MAKE ROOM FOR GOOD WORK</small><strong>A little more focus.</strong></div><span>☀</span></div>
+          <div class="planner-week"><span>M<b>12</b></span><span>T<b>13</b></span><span class="selected">W<b>14</b></span><span>T<b>15</b></span><span>F<b>16</b></span></div>
+          <div class="planner-task"><span class="task-check">✓</span><span>Make something you’re proud of</span></div>
+          <div class="planner-task"><span class="task-check empty"></span><span>Learn a little something new</span></div>
+          <div class="planner-note">One thing at a time. You’ve got this.</div>
+        </div>
+      </div>
+    )}
+    {kind === "terminal" && (
+      <div class="experiment-window">
+        <div class="experiment-top"><span>~/a-little-curiosity</span><span>− &nbsp; ×</span></div>
+        <div class="experiment-code"><span class="code-comment">// it starts with a question</span><br /><span class="code-keyword">const</span> idea = <span class="code-string">"what if?"</span>;<br /><br /><span class="code-keyword">while</span> (curious) &#123;<br />&nbsp; explore(idea);<br />&nbsp; build.something();<br />&#125;<br /><br /><span class="code-prompt">❯</span> <span class="terminal-cursor"></span></div>
+        <div class="experiment-sticker">keep<br />wondering <span>✳</span></div>
+      </div>
+    )}
+    {hoverVideo && <video class="hover-preview" src={import.meta.env.BASE_URL + hoverVideo} muted loop playsinline preload="none" aria-hidden="true"></video>}
   </div>
-) : (
-<div class:list={["project-artwork", `artwork-${kind}`]} aria-hidden="true">
-  {kind === "plain" && <div class="plain-artwork"><span>✳</span><strong>{title}</strong></div>}
-  {kind === "portfolio" && (
-    <div class="mini-browser">
-      <div class="browser-top"><span class="browser-dots"><i></i><i></i><i></i></span><span>my little corner of the internet</span></div>
-      <div class="mini-portfolio">
-        <div class="mini-nav"><b>W.</b><span>Work &nbsp; About &nbsp; Connect</span></div>
-        <span class="mini-eyebrow">DESIGN. DEVELOP. DISCOVER.</span>
-        <strong>Made of<br />curiosity<span>.</span></strong>
-        <span class="mini-star"></span>
-        <div class="mini-bottom"><span>Ideas into experiences.</span><span>↗</span></div>
-      </div>
-    </div>
-  )}
-  {kind === "planner" && (
-    <div class="planner-window">
-      <div class="planner-sidebar"><span>c<span class="planner-dot">.</span></span><i class="selected"></i><i></i><i></i><i></i></div>
-      <div class="planner-main">
-        <div class="planner-heading"><div><small>LET’S MAKE ROOM FOR GOOD WORK</small><strong>A little more focus.</strong></div><span>☀</span></div>
-        <div class="planner-week"><span>M<b>12</b></span><span>T<b>13</b></span><span class="selected">W<b>14</b></span><span>T<b>15</b></span><span>F<b>16</b></span></div>
-        <div class="planner-task"><span class="task-check">✓</span><span>Make something you’re proud of</span></div>
-        <div class="planner-task"><span class="task-check empty"></span><span>Learn a little something new</span></div>
-        <div class="planner-note">One thing at a time. You’ve got this.</div>
-      </div>
-    </div>
-  )}
-  {kind === "terminal" && (
-    <div class="experiment-window">
-      <div class="experiment-top"><span>~/a-little-curiosity</span><span>− &nbsp; ×</span></div>
-      <div class="experiment-code"><span class="code-comment">// it starts with a question</span><br /><span class="code-keyword">const</span> idea = <span class="code-string">"what if?"</span>;<br /><br /><span class="code-keyword">while</span> (curious) &#123;<br />&nbsp; explore(idea);<br />&nbsp; build.something();<br />&#125;<br /><br /><span class="code-prompt">❯</span> <span class="terminal-cursor"></span></div>
-      <div class="experiment-sticker">keep<br />wondering <span>✳</span></div>
-    </div>
-  )}
 </div>
-)}
+
+<style>
+  .hover-preview {
+    position: absolute;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+    object-position: top center;
+    pointer-events: none;
+    opacity: 0;
+    transition: opacity .3s ease;
+  }
+
+  .hover-preview.is-playing { opacity: 1; }
+</style>
+
+<script>
+  const reducedMotion = window.matchMedia("(prefers-reduced-motion: reduce)");
+  document.querySelectorAll<HTMLVideoElement>(".hover-preview").forEach((video) => {
+    const cover = video.closest<HTMLElement>(".project-artwork")!;
+    const trigger = cover.closest("a") ?? cover;
+    let hovered = false;
+
+    function updatePreview() {
+      if ((hovered || trigger.matches(":focus-visible")) && !reducedMotion.matches) {
+        video.play().catch(() => {}); // Keep the cover visible if playback is unavailable.
+      } else {
+        video.pause();
+        if (video.readyState > 0) video.currentTime = 0;
+        video.classList.remove("is-playing");
+      }
+    }
+
+    video.addEventListener("playing", () => video.classList.toggle("is-playing", !video.paused));
+    trigger.addEventListener("pointerenter", (event) => {
+      hovered = event.pointerType !== "touch";
+      updatePreview();
+    });
+    trigger.addEventListener("pointerleave", () => {
+      hovered = false;
+      updatePreview();
+    });
+    trigger.addEventListener("focus", updatePreview);
+    trigger.addEventListener("blur", updatePreview);
+    reducedMotion.addEventListener("change", updatePreview);
+  });
+</script>

@@ -16,6 +16,14 @@
   .dev-md-bar { display: flex; align-items: center; flex-wrap: wrap; gap: 6px; margin-bottom: 6px; font: 14px system-ui, sans-serif; }
   .dev-md-bar button, .dev-md-bar select { height: 32px; width: auto; padding: 0 12px; border: 1px solid #c8a24a; border-radius: 6px; background: #fff; color: #222; cursor: pointer; font: inherit; }
   .dev-md-bar button:hover, .dev-md-bar select:hover { background: #f6ecd0; }
+  .dev-img-panel { display: flex; flex-wrap: wrap; align-items: center; gap: 8px 10px; margin-bottom: 8px; padding: 8px 10px; border: 1px solid #c8a24a; border-radius: 8px; background: #fbf5e2; color: #222; font: 13px system-ui, sans-serif; }
+  .dev-img-panel[hidden] { display: none; }
+  .dev-img-panel label { display: flex; align-items: center; gap: 6px; }
+  .dev-img-panel input[type="range"] { width: 130px; }
+  .dev-img-panel input[type="text"] { flex: 1 1 180px; min-width: 140px; height: 30px; padding: 0 8px; border: 1px solid #c8a24a; border-radius: 6px; font: inherit; }
+  .dev-img-panel button { height: 30px; padding: 0 10px; border: 1px solid #c8a24a; border-radius: 6px; background: #fff; color: #222; cursor: pointer; font: inherit; }
+  .dev-img-panel button.on { background: #c8a24a; color: #1d2619; font-weight: 600; }
+  .dev-seg { display: inline-flex; gap: 4px; }
   .dev-md-area { width: 100%; min-height: 360px; display: block; padding: 14px; border: 2px solid #c8a24a; border-radius: 8px; font: 14px/1.7 ui-monospace, monospace; background: #fff; color: #222; box-sizing: border-box; }
 </style>
 
@@ -126,7 +134,152 @@
         else if (k === "i") { e.preventDefault(); wrap(area, "*", "*"); }
         else if (k === "u") { e.preventDefault(); wrap(area, "<u>", "</u>"); }
       });
-      return bar;
+      addImageTools(area, bar, add);
+      const wrapper = document.createElement("div");
+      wrapper.append(bar, imagePanel(area));
+      return wrapper;
+    }
+
+    // ---- Images: uploaded to public/uploads and stored as an <img> tag in the markdown ----
+    const IMG_RE = /<img\b[^>]*>/g;
+    const STYLE = {
+      left: "float:left;margin:0 1.5em 1em 0",
+      right: "float:right;margin:0 0 1em 1.5em",
+      center: "display:block;margin:1.5em auto",
+      full: "display:block;margin:1.5em 0",
+    };
+    const attr = (tag, name) => (tag.match(new RegExp(name + '="([^"]*)"')) || [])[1] ?? "";
+    const imgTag = ({ src, alt = "", w = 60, align = "center" }) =>
+      `<img src="${src}" alt="${alt.replace(/"/g, "&quot;")}" data-w="${w}" data-align="${align}" style="width:${w}%;max-width:100%;height:auto;${STYLE[align]}">`;
+
+    function currentImage(area) {
+      const pos = area.selectionStart;
+      for (const m of area.value.matchAll(IMG_RE)) {
+        if (pos >= m.index && pos <= m.index + m[0].length) return { start: m.index, end: m.index + m[0].length, tag: m[0] };
+      }
+      return null;
+    }
+
+    function upload(file) {
+      return new Promise((resolve, reject) => {
+        const reader = new FileReader();
+        reader.onerror = () => reject(new Error("Could not read that file."));
+        reader.onload = () => {
+          fetch("/__edit-content/upload", { method: "POST", body: JSON.stringify({ name: file.name, data: String(reader.result).split(",")[1] }) })
+            .then((r) => r.json().then((j) => (j.src ? resolve(j.src) : reject(new Error(j.error || "Upload failed")))))
+            .catch(reject);
+        };
+        reader.readAsDataURL(file);
+      });
+    }
+
+    async function insertImages(area, files) {
+      for (const file of files) {
+        try {
+          toast("Uploading " + file.name + "…");
+          const src = await upload(file);
+          const tag = imgTag({ src, alt: file.name.replace(/\.[^.]+$/, "").replace(/[-_]+/g, " ") });
+          const at = area.selectionEnd;
+          area.setRangeText("\n\n" + tag + "\n\n", at, at, "end");
+          area.setSelectionRange(at + 3, at + 3);
+          area.dispatchEvent(new Event("input"));
+        } catch (e) { toast(e.message); }
+      }
+    }
+
+    function addImageTools(area, bar, add) {
+      const picker = document.createElement("input");
+      picker.type = "file"; picker.accept = "image/*"; picker.multiple = true; picker.hidden = true;
+      picker.addEventListener("change", () => { insertImages(area, [...picker.files]); picker.value = ""; });
+      bar.append(picker);
+      add("🖼 Image", "Upload and insert an image (you can also drop or paste one into the text)", () => picker.click());
+      area.addEventListener("dragover", (e) => { if ([...e.dataTransfer.types].includes("Files")) e.preventDefault(); });
+      area.addEventListener("drop", (e) => {
+        const files = [...e.dataTransfer.files].filter((f) => f.type.startsWith("image/"));
+        if (files.length) { e.preventDefault(); insertImages(area, files); }
+      });
+      area.addEventListener("paste", (e) => {
+        const files = [...e.clipboardData.files].filter((f) => f.type.startsWith("image/"));
+        if (files.length) { e.preventDefault(); e.stopPropagation(); insertImages(area, files); }
+      }, true);
+    }
+
+    // Panel shown while the cursor is inside an <img> tag: size, alignment, position, alt text.
+    function imagePanel(area) {
+      const panel = document.createElement("div");
+      panel.className = "dev-img-panel";
+      panel.hidden = true;
+      panel.innerHTML = `
+        <strong>Image</strong>
+        <label>Width <input type="range" min="10" max="100" step="5" data-k="w"> <output data-k="out"></output></label>
+        <span class="dev-seg" data-k="align">
+          <button type="button" data-align="left" title="Float left, text wraps on the right">◧ Left</button>
+          <button type="button" data-align="center" title="Centered on its own line">▣ Center</button>
+          <button type="button" data-align="right" title="Float right, text wraps on the left">◨ Right</button>
+          <button type="button" data-align="full" title="Own line, aligned left">▭ Line</button>
+        </span>
+        <button type="button" data-k="up" title="Move this image above the previous paragraph">▲ Move up</button>
+        <button type="button" data-k="down" title="Move this image below the next paragraph">▼ Move down</button>
+        <input type="text" data-k="alt" placeholder="Describe the image (alt text)">
+        <button type="button" data-k="del" title="Remove this image">🗑 Remove</button>`;
+      const q = (k) => panel.querySelector(`[data-k="${k}"]`);
+
+      const sync = () => {
+        const img = currentImage(area);
+        panel.hidden = !img;
+        if (!img) return;
+        const w = Number(attr(img.tag, "data-w")) || 60;
+        q("w").value = w; q("out").textContent = w + "%";
+        const align = attr(img.tag, "data-align") || "center";
+        panel.querySelectorAll("[data-align]").forEach((b) => b.classList.toggle("on", b.dataset.align === align));
+        if (document.activeElement !== q("alt")) q("alt").value = attr(img.tag, "alt").replace(/&quot;/g, '"');
+      };
+      const rewrite = (change) => {
+        const img = currentImage(area);
+        if (!img) return;
+        const next = imgTag({
+          src: attr(img.tag, "src"),
+          alt: attr(img.tag, "alt").replace(/&quot;/g, '"'),
+          w: Number(attr(img.tag, "data-w")) || 60,
+          align: attr(img.tag, "data-align") || "center",
+          ...change,
+        });
+        area.setRangeText(next, img.start, img.end, "preserve");
+        area.setSelectionRange(img.start + 1, img.start + 1);
+        area.dispatchEvent(new Event("input"));
+      };
+      const move = (dir) => {
+        const img = currentImage(area);
+        if (!img) return;
+        const blocks = area.value.split("\n\n");
+        let offset = 0, i = 0;
+        while (i < blocks.length - 1 && img.start >= offset + blocks[i].length + 2) { offset += blocks[i].length + 2; i++; }
+        const j = i + dir;
+        if (j < 0 || j >= blocks.length) return;
+        const inner = img.start - offset;
+        [blocks[i], blocks[j]] = [blocks[j], blocks[i]];
+        const newOffset = blocks.slice(0, j).reduce((n, b) => n + b.length + 2, 0);
+        area.value = blocks.join("\n\n");
+        area.setSelectionRange(newOffset + inner + 1, newOffset + inner + 1);
+        area.dispatchEvent(new Event("input"));
+        const y = area.value.slice(0, newOffset).split("\n").length * 24;
+        area.scrollTop = Math.max(0, y - 120);
+      };
+
+      q("w").addEventListener("input", () => rewrite({ w: Number(q("w").value) }));
+      q("alt").addEventListener("input", () => rewrite({ alt: q("alt").value }));
+      panel.querySelectorAll("[data-align]").forEach((b) => b.addEventListener("click", () => rewrite({ align: b.dataset.align })));
+      q("up").addEventListener("click", () => move(-1));
+      q("down").addEventListener("click", () => move(1));
+      q("del").addEventListener("click", () => {
+        const img = currentImage(area);
+        if (!img) return;
+        area.setRangeText("", img.start, img.end, "start");
+        area.dispatchEvent(new Event("input"));
+      });
+      for (const ev of ["click", "keyup", "input", "focus"]) area.addEventListener(ev, sync);
+      setTimeout(sync);
+      return panel;
     }
 
     function openMarkdown(el, trigger) {

@@ -10,6 +10,8 @@ order: 10                # Lower numbers show first.
 # Optional. Put a screenshot in src/assets/projects/ and point to it:
 # image: ../../assets/projects/my-new-app.png
 # imageAlt: Screenshot of the dashboard
+# For a hover preview, put the recording in public/media/ and set its path below.
+# hoverVideo: media/my-new-app.mp4
 
 # Optional links:
 # demo: https://example.com
