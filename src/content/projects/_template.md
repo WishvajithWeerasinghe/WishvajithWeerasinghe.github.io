@@ -13,6 +13,9 @@ order: 10                # Lower numbers show first.
 # For a hover preview, put the recording in public/media/ and set its path below.
 # hoverVideo: media/my-new-app.mp4
 
+# Optional. In dev, "Edit page" -> "Import from LinkedIn" fills the image and text from a public post.
+# linkedin: https://www.linkedin.com/posts/...
+
 # Optional links:
 # demo: https://example.com
 # repo: https://github.com/you/my-new-app
