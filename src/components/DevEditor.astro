@@ -30,6 +30,7 @@
 <div class="dev-editor" data-dev-editor>
   <button type="button" class="primary" data-act="save" hidden>Save changes</button>
   <button type="button" data-act="discard" hidden>Discard</button>
+  <button type="button" data-act="linkedin" hidden>in Import from LinkedIn</button>
   <button type="button" data-act="toggle">✎ Edit page</button>
 </div>
 
@@ -55,6 +56,7 @@
     function refresh() {
       btn("save").hidden = btn("discard").hidden = !editing || dirty.size === 0;
       btn("save").textContent = `Save changes (${dirty.size})`;
+      btn("linkedin").hidden = !editing || !document.querySelector("[data-linkedin]");
       btn("toggle").textContent = editing ? "Done editing" : "✎ Edit page";
     }
 
@@ -349,6 +351,25 @@
         if (editing && dirty.size && !confirm("You have unsaved changes. Leave edit mode and discard them?")) return;
         if (editing && dirty.size) { dirty.clear(); return location.reload(); }
         setEditing(!editing);
+      } else if (act === "linkedin") {
+        const page = document.querySelector("[data-linkedin]");
+        const file = document.querySelector('[data-edit][data-file^="projects/"]')?.dataset.file;
+        if (dirty.size && !confirm("Unsaved edits on this page will be lost when the import reloads it. Continue?")) return;
+        const url = prompt("Paste the public LinkedIn post link. Its first image becomes the cover and its text replaces this project's body:", page.dataset.linkedin || "");
+        if (!url || !file) return;
+        btn("linkedin").disabled = true;
+        toast("Importing from LinkedIn…");
+        try {
+          const r = await fetch("/__edit-content/linkedin", { method: "POST", body: JSON.stringify({ file, url }) });
+          const data = await r.json();
+          if (!r.ok) throw new Error(data.error || "Import failed");
+          dirty.clear();
+          toast(`Imported ${data.images} image(s) and the post text.`);
+          setTimeout(() => location.reload(), 700);
+        } catch (err) {
+          btn("linkedin").disabled = false;
+          toast(err.message);
+        }
       } else if (act === "discard") {
         dirty.clear();
         location.reload();
