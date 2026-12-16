@@ -8,6 +8,7 @@ import path from "node:path";
 import { fileURLToPath } from "node:url";
 
 const FIELDS = new Set(["title", "description", "note"]);
+const IMAGE_EXT = new Set([".png", ".jpg", ".jpeg", ".webp", ".gif", ".avif", ".svg"]);
 const FILE_RE = /^(projects|explore|achievements)\/[A-Za-z0-9._-]+\.md$/;
 
 export default function editContent() {
@@ -36,6 +37,18 @@ async function handle(req, res, root) {
   if (!["localhost", "127.0.0.1", "[::1]"].includes(host)) return send(403, { error: "Not allowed." });
 
   try {
+    if (req.method === "POST" && req.url.startsWith("/upload")) {
+      const { name, data } = JSON.parse(await readBody(req, 30 * 1024 * 1024));
+      const ext = path.extname(String(name)).toLowerCase();
+      if (!IMAGE_EXT.has(ext)) return send(400, { error: "Choose a png, jpg, webp, gif, avif or svg image." });
+      const base = path.basename(String(name), path.extname(String(name))).toLowerCase().replace(/[^a-z0-9]+/g, "-").replace(/^-+|-+$/g, "").slice(0, 50) || "image";
+      const dir = path.join(root, "public/uploads");
+      await fs.mkdir(dir, { recursive: true });
+      let file = base + ext;
+      for (let n = 2; await fs.access(path.join(dir, file)).then(() => true, () => false); n++) file = `${base}-${n}${ext}`;
+      await fs.writeFile(path.join(dir, file), Buffer.from(data, "base64"));
+      return send(200, { src: "/uploads/" + file });
+    }
     if (req.method === "GET") {
       const file = new URL(req.url, "http://localhost").searchParams.get("file") || "";
       const { body } = split(await fs.readFile(resolve(root, file), "utf8"));
@@ -95,13 +108,13 @@ function setField(lines, key, value) {
   return [...lines.slice(0, i), line, ...lines.slice(end)];
 }
 
-function readBody(req) {
+function readBody(req, limit = 2 * 1024 * 1024) {
   return new Promise((resolve, reject) => {
     let size = 0;
     const chunks = [];
     req.on("data", (chunk) => {
       size += chunk.length;
-      if (size > 2 * 1024 * 1024) { reject(new Error("Too large.")); req.destroy(); return; }
+      if (size > limit) { reject(new Error("Too large.")); req.destroy(); return; }
       chunks.push(chunk);
     });
     req.on("end", () => resolve(Buffer.concat(chunks).toString("utf8")));

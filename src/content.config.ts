@@ -22,6 +22,7 @@ const projects = defineCollection({
       order: z.number().default(100),
       image: image().optional(),
       imageAlt: z.string().optional(),
+      hoverVideo: z.string().optional(),
       artwork: z.enum(["portfolio", "planner", "terminal"]).optional(),
       sample: z.boolean().default(false),
       repo: z.string().url().optional(),

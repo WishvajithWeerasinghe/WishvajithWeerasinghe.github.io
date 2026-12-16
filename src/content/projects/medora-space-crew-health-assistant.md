@@ -4,6 +4,9 @@ description: "An AI-powered astronaut health monitoring and prediction platform 
 category: "AI & ML"
 tags: ["Machine Learning", "Agentic AI", "NASA Datasets", "Next.js", "React", "TypeScript", "Three.js", "Spring Boot", "PostgreSQL", "Python", "XGBoost", "CatBoost", "FastAPI", "LangGraph", "LangChain", "Qdrant", "RAG", "Azure", "Neon"]
 order: 5
+image: "../../assets/medora-space-cover.png"
+imageAlt: "Medora Space dashboard showing a 3D astronaut scan, vital signs and body system alerts."
+hoverVideo: "media/medora-space-preview.mp4"
 demo: "https://www.medoraspace.health/"
 ---
 

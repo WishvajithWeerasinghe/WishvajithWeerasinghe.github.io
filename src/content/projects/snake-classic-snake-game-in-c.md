@@ -10,6 +10,10 @@ repo: "https://github.com/WishvajithWeerasinghe/snakeplusplus-main"
 ## Project Overview
 SNAKE++ was developed for the Data Structures and Algorithms module at the University of Ruhuna. The project recreates the classic Snake game while demonstrating how fundamental data structures can be used in a graphical application.
 
+
+<br>
+
+
 ## Technical Implementation
 The snake body is maintained in a FIFO queue. Movement is handled by inserting the new head and removing the tail when the snake is not growing, avoiding the need to shift every segment. A two-dimensional integer grid represents empty cells, walls, food and the snake body. Direct grid indexing supports constant-time checks of individual cells for collisions and food. The game logic is separated from graphical rendering to simplify maintenance and debugging.
 
