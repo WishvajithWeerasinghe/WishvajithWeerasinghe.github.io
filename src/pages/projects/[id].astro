@@ -21,7 +21,7 @@ const home = import.meta.env.BASE_URL;
   <article class="project-page container" data-linkedin={import.meta.env.DEV ? (linkedin ?? "") : undefined}>
     <a class="text-link back-link" href={`${home}#projects`}><Icon name="arrow" size={17} />All projects</a>
     <header class="project-page-head">
-      <p class="eyebrow"><span class="section-number"></span>{sample ? "Sample project concept" : category}</p>
+      <p class="eyebrow"><span class="section-number"></span>{category}</p>
       <h1 {...editable(`projects/${project.id}.md`, "title")}>{title}</h1>
       <p class="project-page-lead" {...editable(`projects/${project.id}.md`, "description")}>{description}</p>
     </header>

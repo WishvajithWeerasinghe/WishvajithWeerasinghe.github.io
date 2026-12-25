@@ -1,0 +1,30 @@
+---
+import { getCollection } from "astro:content";
+import Layout from "../layouts/Layout.astro";
+import ArticleCard from "../components/ArticleCard.astro";
+import ArticleCreate from "../components/ArticleCreate.astro";
+import Icon from "../components/Icon.astro";
+import { site } from "../data/site";
+import sortSetting from "../data/articles-sort.json";
+
+const sortMode = sortSetting.mode === "newest" || sortSetting.mode === "oldest" ? sortSetting.mode : "custom";
+const added = (a: (typeof all)[number]) => Date.parse(a.data.added ?? "") || 0;
+const all = await getCollection("articles");
+const articles = all
+  .filter((a) => !a.data.draft)
+  .sort((a, b) => sortMode === "newest" ? added(b) - added(a) : sortMode === "oldest" ? added(a) - added(b) : a.data.order - b.data.order);
+---
+
+<Layout title={`Experience — ${site.name}`} description="Articles about competitions, things I've learnt, and other notes." current="experience/">
+  <div class="experience-page container">
+    <header class="experience-head">
+      <h1>Notes from the journey<span class="accent">.</span></h1>
+      <p class="project-page-lead">Stories from competitions, things I’ve learnt, and a few other thoughts.</p>
+      {site.linkedin && <a class="text-link" href={site.linkedin} target="_blank" rel="noopener noreferrer">LinkedIn<Icon name="diagonal" size={17} /></a>}
+      <ArticleCreate sortMode={sortMode} />
+    </header>
+    {articles.length === 0 ? <p class="experience-empty">Articles are coming soon.</p> : (
+      <ul class="article-grid">{articles.map((article) => <li class={`size-${article.data.size}`} data-article={import.meta.env.DEV ? JSON.stringify({ id: article.id, title: article.data.title, description: article.data.description, category: article.data.category, date: article.data.date, size: article.data.size }) : undefined}><ArticleCard article={article} />{import.meta.env.DEV && <button type="button" class="article-edit">Edit</button>}{import.meta.env.DEV && sortMode === "custom" && <><button type="button" class="article-move" data-move="up" aria-label="Move earlier" title="Move earlier">←</button><button type="button" class="article-move" data-move="down" aria-label="Move later" title="Move later">→</button></>}</li>)}</ul>
+    )}
+  </div>
+</Layout>

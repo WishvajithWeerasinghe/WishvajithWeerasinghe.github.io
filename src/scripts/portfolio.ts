@@ -25,6 +25,7 @@ const navLinks = document.querySelectorAll<HTMLAnchorElement>(".nav-link");
 let scrollQueued = false;
 
 function updateNavigation() {
+  if (!document.body.hasAttribute("data-spy")) return;
   const marker = window.innerHeight * 0.35;
   let current = sections[0]?.id;
   for (const section of sections) {
@@ -55,19 +56,19 @@ updateNavigation();
 const filters = document.querySelector<HTMLElement>(".project-filters");
 const filterButtons = document.querySelectorAll<HTMLButtonElement>("[data-filter]");
 const projectCards = document.querySelectorAll<HTMLElement>(".project-card");
-const projectCount = document.querySelector<HTMLElement>(".project-count");
+const projectGrid = document.querySelector<HTMLElement>(".project-grid");
 
 if (filters) filters.hidden = false;
 filterButtons.forEach((button) => {
   button.addEventListener("click", () => {
     const filter = button.dataset.filter;
+    projectGrid?.classList.toggle("is-all", filter === "All work");
     let count = 0;
     filterButtons.forEach((item) => item.setAttribute("aria-pressed", String(item === button)));
     projectCards.forEach((card) => {
       card.hidden = filter !== "All work" && card.dataset.category !== filter;
       if (!card.hidden) count += 1;
     });
-    if (projectCount) projectCount.textContent = `${count} ${count === 1 ? "project" : "projects"} to explore`;
   });
 });
 

@@ -1,0 +1,218 @@
+---
+// Owner-only tool. Rendered only by `npm run dev` (localhost); production builds omit it entirely.
+interface Props { sortMode?: "custom" | "newest" | "oldest"; }
+const { sortMode = "custom" } = Astro.props;
+---
+
+{import.meta.env.DEV && (
+  <div class="article-tool">
+    <button type="button" class="button button-dark" id="article-open">+ New article</button>
+    <div class="sort-bar" role="group" aria-label="Article order">
+      <span>Order:</span>
+      <button type="button" data-sort="custom" aria-pressed={sortMode === "custom"}>Custom order</button>
+      <button type="button" data-sort="newest" aria-pressed={sortMode === "newest"}>Newest added first</button>
+      <button type="button" data-sort="oldest" aria-pressed={sortMode === "oldest"}>Oldest added first</button>
+    </div>
+    <p class="sort-hint" id="sort-hint" hidden={sortMode !== "custom"}>Use the ← → arrows on each card to move it earlier or later. Changes save automatically.</p>
+    <dialog id="article-dialog">
+      <form id="article-form" method="dialog">
+        <h3 id="article-heading">New article</h3>
+        <label>Title<input id="article-title" required /></label>
+        <label>Short description<input id="article-desc" required placeholder="One sentence shown on the card" /></label>
+        <div class="row">
+          <label>Category<input id="article-category" list="article-categories" value="Competitions" /></label>
+          <label>Date<input id="article-date" /></label>
+        </div>
+        <datalist id="article-categories"><option value="Competitions" /><option value="Learning" /><option value="Notes" /></datalist>
+        <fieldset class="sizes">
+          <legend>Cover size</legend>
+          <label><input type="radio" name="article-size" value="banner" /><span class="shape s-banner"></span><b>Banner</b><small>Full width, text over photo</small></label>
+          <label><input type="radio" name="article-size" value="large" /><span class="shape s-large"></span><b>Large</b><small>Full width, big photo</small></label>
+          <label><input type="radio" name="article-size" value="wide" /><span class="shape s-wide"></span><b>Wide</b><small>Two thirds, landscape</small></label>
+          <label><input type="radio" name="article-size" value="medium" checked /><span class="shape s-medium"></span><b>Medium</b><small>One third, standard</small></label>
+          <label><input type="radio" name="article-size" value="small" /><span class="shape s-small"></span><b>Small</b><small>Quarter, square</small></label>
+        </fieldset>
+        <label id="article-image-label">Cover photo (optional)<input type="file" id="article-image" accept="image/png,image/jpeg,image/webp,image/avif" /></label>
+        <label>Article text<textarea id="article-body" rows="9" placeholder="Write in plain text. Use ## for headings and - for bullet points."></textarea></label>
+        <p class="hint" id="article-hint">It's added as the newest article (shown first in Custom order). Pick Large if you want it to be the big feature.</p>
+        <div class="edit-extra" id="article-edit-extra" hidden>
+          <button type="button" class="button" id="article-up">↑ Move earlier</button>
+          <button type="button" class="button" id="article-down">↓ Move later</button>
+          <button type="button" class="button danger" id="article-delete">Delete</button>
+        </div>
+        <p id="article-status" role="status"></p>
+        <div class="actions">
+          <button type="button" class="button" id="article-cancel">Close</button>
+          <button type="submit" class="button button-dark" id="article-submit">Publish article</button>
+        </div>
+      </form>
+    </dialog>
+  </div>
+)}
+
+<style>
+  .article-tool { margin-top: 22px; }
+  .sort-bar { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; margin-top: 16px; font-size: 13px; }
+  .sort-bar span { color: var(--color-muted); }
+  .sort-bar button { padding: 6px 12px; border: 1px solid var(--color-line); border-radius: 99px; background: transparent; color: inherit; font: inherit; cursor: pointer; }
+  .sort-bar button[aria-pressed="true"] { background: var(--color-ink); border-color: var(--color-ink); color: var(--color-paper); }
+  .sort-hint { margin: 8px 0 0; font-size: 12.5px; color: var(--color-muted); }
+  dialog { border: 1px solid var(--color-line); border-radius: 6px; background: var(--color-paper); color: var(--color-ink); padding: 28px; width: min(600px, 92vw); margin: auto; }
+  dialog::backdrop { background: rgb(20 30 22 / .5); }
+  h3 { font-family: var(--font-display); font-size: 24px; margin: 0 0 4px; }
+  label { display: grid; gap: 6px; margin: 14px 0 0; font-size: 13px; font-weight: 500; }
+  input:not([type="file"]), textarea { font: inherit; font-size: 14px; padding: 9px 11px; border: 1px solid var(--color-line); border-radius: 3px; background: #fff; color: inherit; }
+  textarea { resize: vertical; line-height: 1.6; }
+  .sizes { border: 0; padding: 0; margin: 16px 0 0; display: grid; grid-template-columns: repeat(5, 1fr); gap: 6px; }
+  .sizes legend { padding: 0; margin-bottom: 8px; font-size: 13px; font-weight: 500; }
+  .sizes label { position: relative; margin: 0; padding: 10px 8px; gap: 4px; justify-items: center; text-align: center; border: 1px solid var(--color-line); border-radius: 4px; cursor: pointer; }
+  .sizes label:has(input:checked) { border-color: var(--color-ink); background: #ecefe3; }
+  .sizes input { position: absolute; opacity: 0; pointer-events: none; }
+  .sizes label:has(input:focus-visible) { outline: 2px solid var(--color-accent); }
+  .sizes b { font-size: 12.5px; }
+  .sizes small { font-size: 11px; font-weight: 400; color: var(--color-muted); line-height: 1.3; }
+  .shape { display: block; height: 30px; background: #b9c4a9; border-radius: 2px; }
+  .s-banner { width: 100%; height: 38px; background: linear-gradient(#b9c4a9, #b9c4a9) 0 0 / 100% 100% no-repeat; box-shadow: inset 14px -10px 0 -4px #f7f7f0; } .s-large { width: 100%; } .s-wide { width: 80%; } .s-medium { width: 46px; } .s-small { width: 30px; }
+  .edit-extra { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 14px; }
+  .edit-extra .button { min-height: 36px; padding: 6px 12px; border: 1px solid var(--color-line); }
+  .edit-extra .danger { margin-left: auto; color: #9f2f2f; }
+  .row { display: grid; grid-template-columns: 1fr 1fr; gap: 14px; }
+  .hint { font-size: 12.5px; color: var(--color-muted); line-height: 1.5; margin: 10px 0 0; }
+  #article-status { margin: 14px 0 0; font-size: 13px; white-space: pre-line; min-height: 1em; }
+  .actions { display: flex; justify-content: flex-end; gap: 10px; margin-top: 20px; }
+  .actions .button:not(.button-dark) { border: 1px solid var(--color-line); }
+</style>
+
+<style is:global>
+  .article-grid > li { position: relative; }
+  .article-edit { position: absolute; top: 10px; right: 10px; z-index: 2; padding: 5px 12px; border: 0; border-radius: 99px; background: var(--color-ink); color: var(--color-paper); font-size: 12px; font-weight: 500; cursor: pointer; opacity: .9; }
+  .article-move { position: absolute; top: 10px; left: 10px; z-index: 2; width: 30px; height: 28px; border: 0; border-radius: 99px; background: var(--color-ink); color: var(--color-paper); font-size: 15px; line-height: 1; cursor: pointer; opacity: .9; }
+  .article-move + .article-move { left: 46px; }
+  .article-move:hover { opacity: 1; background: #415638; }
+  .article-edit:hover { opacity: 1; background: #415638; }
+</style>
+
+<script>
+  if (import.meta.env.DEV) {
+    type Article = { id: string; title: string; description: string; category: string; date: string; size: string };
+    const $ = <T extends HTMLElement>(id: string) => document.getElementById(id) as T;
+    const dialog = $<HTMLDialogElement>("article-dialog");
+    const status = $("article-status");
+    const input = (id: string) => $<HTMLInputElement>(id);
+    let editing: Article | null = null;
+    const toBase64 = (file: File) =>
+      new Promise<string>((resolve, reject) => {
+        const reader = new FileReader();
+        reader.onload = () => resolve(String(reader.result).split(",")[1] ?? "");
+        reader.onerror = () => reject(reader.error);
+        reader.readAsDataURL(file);
+      });
+    const setSize = (size: string) => {
+      const radio = document.querySelector<HTMLInputElement>(`input[name="article-size"][value="${size}"]`);
+      if (radio) radio.checked = true;
+    };
+    const post = async (url: string, payload: unknown) => {
+      const response = await fetch(url, { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify(payload) });
+      const result = await response.json();
+      if (!response.ok) throw new Error(result.error || "Something went wrong.");
+      return result;
+    };
+    const done = (message: string) => { status.textContent = message; setTimeout(() => location.reload(), 900); };
+    const mode = (article: Article | null) => {
+      editing = article;
+      $("article-heading").textContent = article ? "Edit article" : "New article";
+      $("article-submit").textContent = article ? "Save changes" : "Publish article";
+      $("article-hint").hidden = !!article;
+      $("article-edit-extra").hidden = !article;
+      $("article-image-label").firstChild!.textContent = article ? "Replace cover photo (optional)" : "Cover photo (optional)";
+      status.textContent = "";
+      $("article-submit").removeAttribute("disabled");
+    };
+
+    $("article-open")?.addEventListener("click", () => {
+      mode(null);
+      (["article-title", "article-desc", "article-body", "article-image"] as const).forEach((id) => { input(id).value = ""; });
+      input("article-category").value = "Competitions";
+      input("article-date").value = new Date().toLocaleDateString("en-GB", { month: "long", year: "numeric" });
+      setSize("medium");
+      dialog.showModal();
+    });
+
+    document.querySelectorAll<HTMLButtonElement>(".article-edit").forEach((button) => {
+      button.addEventListener("click", async () => {
+        const article: Article = JSON.parse(button.closest("li")!.dataset.article!);
+        mode(article);
+        input("article-title").value = article.title;
+        input("article-desc").value = article.description;
+        input("article-category").value = article.category;
+        input("article-date").value = article.date;
+        input("article-image").value = "";
+        input("article-body").value = "Loading…";
+        setSize(article.size);
+        dialog.showModal();
+        try {
+          const response = await fetch(`/__edit-content?file=articles/${article.id}.md`);
+          input("article-body").value = (await response.json()).body ?? "";
+        } catch {
+          input("article-body").value = "";
+          status.textContent = "Couldn't load the article text. Saving will keep the current text.";
+        }
+      });
+    });
+
+    // Order: custom (arrow buttons) or by the time each article was added.
+    document.querySelectorAll<HTMLButtonElement>(".sort-bar [data-sort]").forEach((button) => {
+      button.addEventListener("click", async () => {
+        try { await post("/__edit-content/article-sort", { mode: button.dataset.sort }); location.reload(); }
+        catch (error) { alert((error as Error).message); }
+      });
+    });
+    // Arrow buttons on each card move it one place earlier / later (custom order only).
+    document.querySelectorAll<HTMLButtonElement>(".article-move").forEach((button) => {
+      button.addEventListener("click", async () => {
+        const { id } = JSON.parse(button.closest("li")!.dataset.article!) as Article;
+        try { await post("/__edit-content/update-article", { id, move: button.dataset.move }); location.reload(); }
+        catch (error) { alert((error as Error).message); }
+      });
+    });
+
+    $("article-cancel")?.addEventListener("click", () => dialog.close());
+    for (const [id, move] of [["article-up", "up"], ["article-down", "down"]] as const) {
+      $(id).addEventListener("click", async () => {
+        if (!editing) return;
+        try { await post("/__edit-content/update-article", { id: editing.id, move }); done("Moved. Reloading…"); }
+        catch (error) { status.textContent = `Error: ${(error as Error).message}`; }
+      });
+    }
+    $("article-delete").addEventListener("click", async () => {
+      if (!editing || !confirm(`Delete "${editing.title}"? This removes its file.`)) return;
+      try { await post("/__edit-content/update-article", { id: editing.id, remove: true }); done("Deleted. Reloading…"); }
+      catch (error) { status.textContent = `Error: ${(error as Error).message}`; }
+    });
+
+    $("article-form")?.addEventListener("submit", async (event) => {
+      event.preventDefault();
+      const submit = $<HTMLButtonElement>("article-submit");
+      submit.disabled = true;
+      status.textContent = "Saving…";
+      try {
+        const photo = input("article-image").files?.[0];
+        const fields = {
+          title: input("article-title").value,
+          description: input("article-desc").value,
+          category: input("article-category").value,
+          date: input("article-date").value,
+          size: document.querySelector<HTMLInputElement>('input[name="article-size"]:checked')?.value ?? "medium",
+        };
+        const image = photo ? { name: photo.name, data: await toBase64(photo) } : undefined;
+        const body = $<HTMLTextAreaElement>("article-body").value;
+        if (editing) await post("/__edit-content/update-article", { id: editing.id, fields, body, image });
+        else await post("/__edit-content/new-article", { ...fields, body, image });
+        done("Saved! Reloading…");
+      } catch (error) {
+        status.textContent = `Error: ${(error as Error).message}`;
+        submit.disabled = false;
+      }
+    });
+  }
+</script>

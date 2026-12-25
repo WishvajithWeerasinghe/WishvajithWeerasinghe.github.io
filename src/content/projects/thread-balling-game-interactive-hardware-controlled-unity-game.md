@@ -4,6 +4,9 @@ description: "A cooperative two-player Unity game that combines real-time physic
 category: "Embedded Systems"
 tags: ["Unity", "ESP32-S3", "Embedded Systems", "Potentiometers", "Physics Simulation", "Human-Computer Interaction", "Hardware Integration"]
 order: 4
+image: "../../assets/projects/thread-balling-game-interactive-hardware-controlled-unity-game.jpg"
+imageAlt: "Thread Balling Game – Interactive Hardware-Controlled Unity Game"
+hoverVideo: "media/thread-balling-game-interactive-hardware-controlled-unity-game.mp4"
 ---
 
 ## Project Overview

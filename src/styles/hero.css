@@ -140,3 +140,49 @@
 @media (prefers-reduced-motion: reduce) {
   .poster-project-link svg { transition: none; }
 }
+
+/* loading.webp is the animated title (CODE / FOR CHANGE. / name). On wider screens it
+   is laid over the hero and the live text turns transparent (kept for screen readers,
+   selection and layout). Mobile and reduced-motion keep the plain live text. */
+.poster-title-anim { display: none; }
+.poster-pills, .poster-tagline { display: none; }
+.poster-namebar { display: contents; }
+.poster-project-link > * { display: none; }
+@media (min-width: 761px) and (prefers-reduced-motion: no-preference) {
+  .poster-title-anim { display: block; position: absolute; left: 0; right: 0; bottom: clamp(28px, 2vw, 96px); z-index: 4; width: 100%; height: auto; aspect-ratio: 1900 / 797; pointer-events: none; }
+  .poster-headline, .poster-name { color: transparent; user-select: none; }
+  .poster-outline { -webkit-text-stroke-color: transparent; }
+}
+
+/* Mobile poster: headline + intro + CTA, then the photo with a dark pill bar, then the name and tagline. */
+@media (max-width: 760px) {
+  .poster-hero { min-height: 0; }
+  .poster-window, .poster-side-note, .poster-image-note { display: none; }
+  .poster-topline { gap: 0; padding-block: 14px; border-top: 1px solid #b7aa94; border-bottom: 1px solid #b7aa94; }
+  .poster-kicker { flex: 1; font-size: 11px; padding-right: 14px; border-right: 1px solid #b7aa94; }
+  .poster-kicker svg { display: none; }
+  .poster-edition { margin-left: 0; padding-left: 14px; flex: 1; font-size: 11px; }
+  .poster-globe { width: 34px; height: 34px; margin-left: 8px; }
+  .poster-composition { flex: none; padding-top: 14px; padding-bottom: 8px; }
+  .poster-build { font-size: 47vw; line-height: .92; }
+  .poster-second-line { font-size: 19.5vw; margin-top: 4px; align-items: flex-end; }
+  .poster-purpose { font-size: 1em; align-self: auto; padding: 0; }
+  .poster-outline { -webkit-text-stroke-width: 1.5px; }
+  .poster-description { max-width: none; margin-top: 22px; }
+  .poster-role { max-width: none; font-size: 12px; font-weight: 700; letter-spacing: .08em; }
+  .poster-intro { max-width: 30em; font-size: 16px; line-height: 1.5; margin-top: 12px; }
+  .poster-project-link { gap: 12px; margin-top: 20px; min-height: 52px; padding: 0 22px; border: 0; border-radius: 6px; background: var(--poster-orange); color: #fff; font-size: 14px; letter-spacing: .06em; }
+  .poster-project-link:hover { color: #fff; background: #a93a14; }
+  .poster-project-link > * { display: inline-block; }
+  .poster-portrait { position: relative; right: auto; bottom: auto; width: 100%; height: auto; margin-top: -24px; transform: none; }
+  .poster-portrait-image { height: auto; max-height: 56dvh; object-position: center bottom; }
+  .poster-pills { position: relative; z-index: 5; display: flex; margin: -52px var(--poster-gutter) 0; padding: 20px 8px 12px; list-style: none; border-radius: 18px; background: #1b1b18; color: #f1e8d8; font-size: 13px; line-height: 1.2; }
+  .poster-pills li { flex: 1; display: flex; flex-direction: column; align-items: center; gap: 10px; text-align: center; padding-inline: 4px; }
+  .poster-pills li + li { border-left: 1px solid #6a655a; }
+  .poster-namebar { display: flex; align-items: center; justify-content: space-between; gap: 16px; padding: 0 var(--poster-gutter) 28px; position: relative; z-index: 4; }
+  .poster-name { position: static; width: auto; margin: 0; padding: 0; flex: 1; font-size: 15.5vw; line-height: 1.02; letter-spacing: -.01em; white-space: normal; overflow-wrap: anywhere; }
+  .poster-period { display: none; }
+  .poster-footer { justify-content: center; }
+  .poster-footer > span:first-child:empty { display: none; }
+  .poster-footer > a { margin-left: 0; gap: 10px; font-size: 13px; font-weight: 700; letter-spacing: .08em; }
+}

@@ -2,6 +2,7 @@
 import { Image } from "astro:assets";
 import Icon from "./Icon.astro";
 import { hero, site } from "../data/site";
+import loadingAnim from "../assets/loading.webp?url";
 import "../styles/hero.css";
 ---
 
@@ -20,7 +21,7 @@ import "../styles/hero.css";
       <span class="poster-cross" aria-hidden="true"></span>
       <p class="poster-role">{site.role}</p>
       <p class="poster-intro">{site.intro}</p>
-      <a class="poster-project-link" href="#projects"></a>
+      <a class="poster-project-link" href="#projects"><span>Explore my work</span><Icon name="diagonal" size={20} /></a>
     </div>
   </div>
 
@@ -29,7 +30,16 @@ import "../styles/hero.css";
   </figure>
   <div class="poster-side-note" aria-hidden="true"><span class="poster-cross"></span><span>{hero.sideNote}</span><span class="poster-side-line"></span><span class="poster-cross"></span></div>
   <p class="poster-image-note">{hero.portraitNote}</p>
-  <h1 id="hero-title" class="poster-name">{site.name}<span class="poster-period" aria-hidden="true">.</span></h1>
+  <ul class="poster-pills" aria-label="What I build">
+    <li><Icon name="code" size={26} />Web Apps</li>
+    <li><Icon name="cpu" size={26} />AI Tools</li>
+    <li><Icon name="rocket" size={26} />Digital Solutions</li>
+  </ul>
+  <img class="poster-title-anim" src={loadingAnim} alt="" aria-hidden="true" width="1900" height="797" decoding="async" fetchpriority="high" />
+  <div class="poster-namebar">
+    <h1 id="hero-title" class="poster-name">{site.name}<span class="poster-period" aria-hidden="true">.</span></h1>
+    <p class="poster-tagline" aria-hidden="true"><Icon name="down" size={26} /><span>Design.</span><span>Develop.</span><span>Discover.</span></p>
+  </div>
 </section>
 
 <div class="poster-footer"><span>{site.availability}</span><a href="#projects">Scroll to discover<Icon name="down" size={15} /></a><span class="poster-footer-star" aria-hidden="true"></span></div>

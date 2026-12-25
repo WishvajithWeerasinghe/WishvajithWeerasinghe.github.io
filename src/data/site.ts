@@ -33,6 +33,7 @@ export const hero = {
 export const navigation = [
   { label: "Home", href: "#home" },
   { label: "Projects", href: "#projects" },
+  { label: "Experience", href: "experience/" },
   { label: "Explore", href: "#explore" },
   { label: "Achievements", href: "#achievements" },
   { label: "Connect", href: "#connect" },

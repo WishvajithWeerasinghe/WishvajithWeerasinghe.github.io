@@ -15,7 +15,6 @@ const href = `${import.meta.env.BASE_URL}projects/${id}/`;
   <a class="project-image-button" href={href} aria-label={`Read about ${title}`}>
     <ProjectArtwork project={project} />
     <span class="project-image-link"><Icon name="diagonal" size={22} /></span>
-    {sample && <span class="sample-label">Sample concept</span>}
   </a>
   <div class="project-meta"><span>{String(index + 1).padStart(2, "0")} / {category}</span>{tags[0] && <span>{tags[0]}</span>}</div>
   <h3><a href={href}><span {...editable(`projects/${id}.md`, "title")}>{title}</span><Icon name="diagonal" size={22} /></a></h3>
