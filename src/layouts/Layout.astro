@@ -2,12 +2,20 @@
 import "../styles/global.css";
 import Icon from "../components/Icon.astro";
 import DevEditor from "../components/DevEditor.astro";
+import { getImage } from "astro:assets";
+import wwLogo from "../assets/ww.png";
 import { site, navigation } from "../data/site";
 
-interface Props { title?: string; description?: string; }
-const { title = `${site.name} — Developer & curious human`, description = site.intro } = Astro.props;
+interface Props { title?: string; description?: string; current?: string; }
+const { title = `${site.name} — Developer & curious human`, description = site.intro, current } = Astro.props;
 const root = import.meta.env.BASE_URL;
-const to = (href: string) => (Astro.url.pathname === root ? href : `${root}${href}`);
+const logo = await getImage({ src: wwLogo, width: 240 });
+const favicon = await getImage({ src: wwLogo, width: 64, height: 64, fit: "contain", format: "png" });
+const onHome = Astro.url.pathname === root;
+// "#section" links stay in-page on the home page; everything else is a real page under the site root.
+const to = (href: string) => (onHome && href.startsWith("#") ? href : `${root}${href}`);
+// Highlight the nav item for the page being viewed. The home page tracks scroll position instead.
+const isCurrent = (href: string, i: number) => (current ? href === current : onHome && i === 0);
 ---
 
 <!doctype html>
@@ -20,28 +28,29 @@ const to = (href: string) => (Astro.url.pathname === root ? href : `${root}${hre
     <meta property="og:type" content="website" />
     <meta property="og:title" content={title} />
     <meta property="og:description" content={description} />
-    <link rel="icon" type="image/svg+xml" href={`${import.meta.env.BASE_URL}favicon.svg`} />
+    <link rel="icon" type="image/png" href={favicon.src} />
+    <link rel="apple-touch-icon" href={favicon.src} />
     <title>{title}</title>
   </head>
-  <body>
+  <body data-spy={onHome ? "" : undefined}>
     <a class="skip-link" href="#main-content">Skip to content</a>
     <header class="site-header">
       <div class="container header-inner">
-        <a href={to("#home")} class="wordmark" aria-label={`${site.name}, home`}>{site.initials}<span></span></a>
+        <a href={to("#home")} class="wordmark" aria-label={`${site.name}, home`}><img src={logo.src} alt="" width={logo.attributes.width} height={logo.attributes.height} /></a>
         <nav class="desktop-nav" aria-label="Main navigation">
-          {navigation.map(({ label, href }, i) => <a href={to(href)} class:list={["nav-link", { "nav-connect": href === "#connect" }]} aria-current={i === 0 ? "location" : undefined}>{label}{href === "#connect" && <Icon name="diagonal" size={16} />}</a>)}
+          {navigation.map(({ label, href }, i) => <a href={to(href)} class:list={["nav-link", { "nav-connect": href === "#connect" }]} aria-current={isCurrent(href, i) ? "page" : undefined}>{label}{href === "#connect" && <Icon name="diagonal" size={16} />}</a>)}
         </nav>
         <details class="mobile-menu">
           <summary>Menu<Icon name="menu" size={22} /></summary>
           <nav aria-label="Mobile navigation">
-            {navigation.map(({ label, href }, i) => <a href={to(href)} class="nav-link" aria-current={i === 0 ? "location" : undefined}><span>{label}</span><Icon name="diagonal" size={18} /></a>)}
+            {navigation.map(({ label, href }, i) => <a href={to(href)} class="nav-link" aria-current={isCurrent(href, i) ? "page" : undefined}><span>{label}</span><Icon name="diagonal" size={18} /></a>)}
           </nav>
         </details>
       </div>
     </header>
     <main id="main-content"><slot /></main>
     <footer class="site-footer container">
-      <a href={to("#home")} class="wordmark" aria-label="Back to home">{site.initials}<span>✳</span></a>
+      <a href={to("#home")} class="wordmark" aria-label="Back to home"><img src={logo.src} alt="" width={logo.attributes.width} height={logo.attributes.height} /></a>
       <p>© {new Date().getFullYear()} {site.name}</p>
       <a href={to("#home")} class="back-to-top">Back to top<Icon name="arrow" size={17} /></a>
     </footer>

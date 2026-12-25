@@ -64,4 +64,23 @@ const achievements = defineCollection({
   }),
 });
 
-export const collections = { projects, explore, achievements };
+export const articleSizes = ["banner", "large", "wide", "medium", "small"] as const;
+
+// Articles on the Experience page: competitions, lessons learnt, anything else.
+const articles = defineCollection({
+  loader: glob({ pattern: "[^_]*.md", base: "./src/content/articles" }),
+  schema: ({ image }) => z.object({
+    image: image().optional(),
+    imageAlt: z.string().optional(),
+    size: z.enum(articleSizes).default("medium"),
+    title: z.string(),
+    description: z.string(),
+    category: z.string().default("Article"),
+    date: z.string().default(""),
+    order: z.number().default(100),
+    added: z.string().optional(), // ISO time the article was created; used by the "newest first" sort
+    draft: z.boolean().default(false),
+  }),
+});
+
+export const collections = { projects, explore, achievements, articles };

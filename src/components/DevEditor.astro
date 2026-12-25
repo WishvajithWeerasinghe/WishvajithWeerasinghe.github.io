@@ -31,6 +31,10 @@
   <button type="button" class="primary" data-act="save" hidden>Save changes</button>
   <button type="button" data-act="discard" hidden>Discard</button>
   <button type="button" data-act="linkedin" hidden>in Import from LinkedIn</button>
+  <button type="button" data-act="cover" hidden>🖼 Cover image</button>
+  <button type="button" data-act="video" hidden>🎬 Hover clip</button>
+  <input type="file" data-pick="cover" accept="image/png,image/jpeg,image/webp,image/avif" hidden />
+  <input type="file" data-pick="video" accept="video/mp4,video/webm,video/quicktime,.mp4,.webm,.mov,.m4v" hidden />
   <button type="button" data-act="toggle">✎ Edit page</button>
 </div>
 
@@ -57,6 +61,7 @@
       btn("save").hidden = btn("discard").hidden = !editing || dirty.size === 0;
       btn("save").textContent = `Save changes (${dirty.size})`;
       btn("linkedin").hidden = !editing || !document.querySelector("[data-linkedin]");
+      btn("cover").hidden = btn("video").hidden = !editing || !document.querySelector("[data-linkedin]");
       btn("toggle").textContent = editing ? "Done editing" : "✎ Edit page";
     }
 
@@ -162,6 +167,16 @@
       return null;
     }
 
+    // Raw upload to the dev server (no base64, so large videos are fine).
+    async function sendMedia(kind, file) {
+      const file_ = document.querySelector('[data-edit][data-file^="projects/"]')?.dataset.file || "";
+      const q = new URLSearchParams({ kind, file: file_, name: file?.name || "" });
+      const r = await fetch("/__edit-content/media?" + q, { method: "POST", body: file || "" });
+      const data = await r.json();
+      if (!r.ok) throw new Error(data.error || "Upload failed");
+      return data;
+    }
+
     function upload(file) {
       return new Promise((resolve, reject) => {
         const reader = new FileReader();
@@ -194,6 +209,21 @@
       picker.type = "file"; picker.accept = "image/*"; picker.multiple = true; picker.hidden = true;
       picker.addEventListener("change", () => { insertImages(area, [...picker.files]); picker.value = ""; });
       bar.append(picker);
+      const vpick = document.createElement("input");
+      vpick.type = "file"; vpick.accept = "video/mp4,video/webm,.mp4,.webm,.mov,.m4v"; vpick.hidden = true;
+      vpick.addEventListener("change", async () => {
+        const f = vpick.files[0]; vpick.value = "";
+        if (!f) return;
+        try {
+          toast("Uploading " + f.name + "…");
+          const { src } = await sendMedia("inline", f);
+          const at = area.selectionEnd;
+          area.setRangeText('\n\n<video src="' + src + '" controls muted playsinline preload="metadata" style="width:100%;height:auto;display:block;margin:1.5em 0;border-radius:6px"></video>\n\n', at, at, "end");
+          area.dispatchEvent(new Event("input"));
+        } catch (e) { toast(e.message); }
+      });
+      bar.append(vpick);
+      add("🎬 Video", "Upload and insert a video into the page text", () => vpick.click());
       add("🖼 Image", "Upload and insert an image (you can also drop or paste one into the text)", () => picker.click());
       area.addEventListener("dragover", (e) => { if ([...e.dataTransfer.types].includes("Files")) e.preventDefault(); });
       area.addEventListener("drop", (e) => {
@@ -345,6 +375,20 @@
     }, true);
     window.addEventListener("beforeunload", (e) => { if (dirty.size) e.preventDefault(); });
 
+    ui.addEventListener("change", async (e) => {
+      const kind = e.target.dataset?.pick;
+      const f = e.target.files?.[0];
+      if (!kind || !f) return;
+      e.target.value = "";
+      try {
+        toast("Uploading " + f.name + "…");
+        await sendMedia(kind, f);
+        dirty.clear();
+        toast(kind === "cover" ? "Cover image updated." : "Hover clip updated.");
+        setTimeout(() => location.reload(), 700);
+      } catch (err) { toast(err.message); }
+    });
+
     ui.addEventListener("click", async (e) => {
       const act = e.target.closest("[data-act]")?.dataset.act;
       if (act === "toggle") {
@@ -370,6 +414,9 @@
           btn("linkedin").disabled = false;
           toast(err.message);
         }
+      } else if (act === "cover" || act === "video") {
+        if (dirty.size && !confirm("Unsaved edits on this page will be lost when the page reloads. Continue?")) return;
+        ui.querySelector('[data-pick="' + act + '"]').click();
       } else if (act === "discard") {
         dirty.clear();
         location.reload();

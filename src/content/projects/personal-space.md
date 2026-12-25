@@ -1,5 +1,5 @@
 ---
-title: A personal space
+title: "AIESEC in Ruhuna Official web page"
 description: A home for my work, interests, and everything in between. You’re looking at it.
 category: "Web Development"
 tags: [Astro, Tailwind CSS, Design]

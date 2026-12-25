@@ -1,0 +1,31 @@
+---
+import { Image } from "astro:assets";
+import type { CollectionEntry } from "astro:content";
+
+interface Props { article: CollectionEntry<"articles">; }
+const { article } = Astro.props;
+const { title, description, category, date, image, imageAlt, size } = article.data;
+const href = `${import.meta.env.BASE_URL}articles/${article.id}/`;
+const meta = [category, date].filter(Boolean).join(" · ");
+// Photo widths and display hints for each cover size.
+const photo = {
+  banner: { widths: [900, 1400, 1800], sizes: "(max-width: 1200px) 100vw, 1200px" },
+  large: { widths: [720, 1100], sizes: "(max-width: 760px) 100vw, 700px" },
+  wide: { widths: [640, 900], sizes: "(max-width: 760px) 100vw, 780px" },
+  medium: { widths: [400, 640], sizes: "(max-width: 760px) 100vw, 380px" },
+  small: { widths: [320, 480], sizes: "(max-width: 760px) 50vw, 280px" },
+}[size];
+---
+
+<a class={`article-card is-${size}`} href={href}>
+  <span class="article-photo">
+    {image
+      ? <Image src={image} alt={imageAlt ?? ""} widths={photo.widths} sizes={photo.sizes} format="webp" loading={size === "banner" ? "eager" : "lazy"} />
+      : <span class="article-photo-empty" aria-hidden="true">✳</span>}
+  </span>
+  <span class="article-text">
+    <span class="article-meta">{meta}</span>
+    <span class="article-title">{title}</span>
+    <span class="article-desc">{description}</span>
+  </span>
+</a>
