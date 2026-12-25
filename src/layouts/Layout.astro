@@ -7,7 +7,7 @@ import wwLogo from "../assets/ww.png";
 import { site, navigation } from "../data/site";
 
 interface Props { title?: string; description?: string; current?: string; }
-const { title = `${site.name} — Developer & curious human`, description = site.intro, current } = Astro.props;
+const { title = `${site.name}`, description = site.intro, current } = Astro.props;
 const root = import.meta.env.BASE_URL;
 const logo = await getImage({ src: wwLogo, width: 240 });
 const favicon = await getImage({ src: wwLogo, width: 64, height: 64, fit: "contain", format: "png" });
