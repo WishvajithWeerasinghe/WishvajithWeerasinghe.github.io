@@ -13,9 +13,33 @@ const photoProps = { widths: [480, 800, 1200], sizes: "(max-width: 760px) 76vw, 
   <div class="dev-hero-panel">
     <Image src={hero.photo} alt={hero.photoAlt} {...photoProps} fetchpriority="high" class="dev-hero-photo" />
   </div>
-  <p class="dev-hero-word" aria-hidden="true">{hero.headline}</p>
+  <p class="dev-hero-word" aria-hidden="true">{[...hero.headline].map((letter) => <span>{letter}</span>)}</p>
   <div class="dev-hero-panel dev-hero-cutout" aria-hidden="true">
     <Image src={hero.cutout} alt="" {...photoProps} fetchpriority="high" class="dev-hero-photo" />
   </div>
   <h1 id="hero-title" class="dev-hero-name"><span class="sr-only">{site.name}, {hero.headline.toLowerCase()}</span><span aria-hidden="true">{site.name}</span></h1>
 </section>
+
+<script>
+  // Text scramble on the big word: random characters that lock into place from left to right.
+  // The real letter stays in the layout (hidden) so nothing shifts; the random one is drawn over it.
+  const letters = [...document.querySelectorAll<HTMLElement>(".dev-hero-word > span")];
+  if (!matchMedia("(prefers-reduced-motion: reduce)").matches) {
+    const glyphs = "ABCDEFHKLNPRSTUVXYZ0123456789<>/{}";
+    const random = () => glyphs[Math.floor(Math.random() * glyphs.length)];
+    let start: number | undefined, lastSwap = 0;
+    const tick = (now: number) => {
+      start ??= now;
+      const swap = now - lastSwap > 60;
+      if (swap) lastSwap = now;
+      let running = false;
+      letters.forEach((el, i) => {
+        if (now - start! >= 600 + i * 130) return void delete el.dataset.scramble;
+        running = true;
+        if (swap) el.dataset.scramble = random();
+      });
+      if (running) requestAnimationFrame(tick);
+    };
+    requestAnimationFrame(tick);
+  }
+</script>
