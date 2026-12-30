@@ -1,5 +1,6 @@
 ---
 import "../styles/global.css";
+import "../styles/nav.css";
 import Icon from "../components/Icon.astro";
 import DevEditor from "../components/DevEditor.astro";
 import { getImage } from "astro:assets";
@@ -24,7 +25,7 @@ const isCurrent = (href: string, i: number) => (current ? href === current : onH
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1" />
     <meta name="description" content={description} />
-    <meta name="theme-color" content="#f7f7f0" />
+    <meta name="theme-color" content="#f0e1c8" />
     <meta property="og:type" content="website" />
     <meta property="og:title" content={title} />
     <meta property="og:description" content={description} />
