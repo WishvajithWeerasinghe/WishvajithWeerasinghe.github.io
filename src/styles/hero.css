@@ -21,7 +21,7 @@
 
 /* The photo in its lit panel; the cut-out copy of it sits above the big green word. */
 /* aspect-ratio = the photo's own shape (2160 x 2700), so the whole photo shows uncropped. */
-.dev-hero-panel { position: absolute; z-index: 1; top: 4.5%; height: 112%; left: 59%; translate: -50% 0; aspect-ratio: 4 / 5; overflow: hidden; box-shadow: 0 0 40px rgb(43 32 22 / 45%); }
+.dev-hero-panel { position: absolute; z-index: 1; top: 4.5%; height: 112%; left: 58%; translate: -50% 0; aspect-ratio: 4 / 5; overflow: hidden; box-shadow: 0 0 40px rgb(43 32 22 / 45%); }
 .dev-hero-cutout { z-index: 3; box-shadow: none; pointer-events: none; }
 /* Width fills the panel, height follows the photo's own proportions: never stretched or squashed. */
 .dev-hero-photo { display: block; width: 100%; height: auto; max-width: none; }
@@ -37,7 +37,7 @@
 
 @media (max-width: 760px) {
   .dev-hero { height: auto; min-height: 0; max-height: none; aspect-ratio: 3 / 3.7; }
-  .dev-hero-panel { top: auto; bottom: 0; height: auto; left: 50%; width: 76%; }
+  .dev-hero-panel { top: auto; bottom: 0; height: auto; left: 49%; width: 76%; }
   .dev-hero-word { top: 24%; font-size: 19.4vw; }
   .dev-hero-name { bottom: 3%; font-size: 9.2vw; line-height: .95; white-space: normal; }
 }
