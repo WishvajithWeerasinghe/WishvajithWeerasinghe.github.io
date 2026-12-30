@@ -138,7 +138,13 @@ body.dialog-open { overflow: hidden; }
 .explore-section .section { padding-block: 90px 45px; }
 .explore-section .section-number, .explore-section .small-star { color: #dfad8b; }
 .explore-section .eyebrow { color: #c3cfb5; }
-.explore-section .section-heading h2 > span { color: #d4b48a; }
+.explore-section .section-heading h2 span { color: #d4b48a; }
+/* The whole green section opens the Experience page: the heading link is stretched over it.
+   Card links sit above it, and it steps aside while editing text in dev. */
+.explore-section { position: relative; }
+.explore-link::after { content: ""; position: absolute; inset: 0; }
+.explore-section a.interest-note { position: relative; z-index: 1; width: fit-content; }
+[data-editing] .explore-link::after { display: none; }
 .explore-section .section-heading > p { color: #bec8b3; }
 .interests-grid { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); margin-top: 55px; }
 .interest-card { padding: 0 30px 12px; border-left: 1px solid #53634b; }

@@ -38,6 +38,7 @@ const explore = defineCollection({
     title: z.string(),
     icon: icon.default("sparkles"),
     note: z.string().default(""),
+    article: z.string().optional(), // file name (without .md) in content/articles; the note links to it
     image: z.string().url().optional(),
     imageAlt: z.string().optional(),
     order: z.number().default(100),

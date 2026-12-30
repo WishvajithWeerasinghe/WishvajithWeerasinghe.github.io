@@ -1,5 +1,6 @@
 ---
 import "../styles/global.css";
+import "../styles/nav.css";
 import Icon from "../components/Icon.astro";
 import DevEditor from "../components/DevEditor.astro";
 import { getImage } from "astro:assets";
@@ -7,7 +8,7 @@ import wwLogo from "../assets/ww.png";
 import { site, navigation } from "../data/site";
 
 interface Props { title?: string; description?: string; current?: string; }
-const { title = `${site.name} — Developer & curious human`, description = site.intro, current } = Astro.props;
+const { title = `${site.name}`, description = site.intro, current } = Astro.props;
 const root = import.meta.env.BASE_URL;
 const logo = await getImage({ src: wwLogo, width: 240 });
 const favicon = await getImage({ src: wwLogo, width: 64, height: 64, fit: "contain", format: "png" });
@@ -24,7 +25,7 @@ const isCurrent = (href: string, i: number) => (current ? href === current : onH
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1" />
     <meta name="description" content={description} />
-    <meta name="theme-color" content="#f7f7f0" />
+    <meta name="theme-color" content="#f0e1c8" />
     <meta property="og:type" content="website" />
     <meta property="og:title" content={title} />
     <meta property="og:description" content={description} />

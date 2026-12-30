@@ -1,0 +1,26 @@
+/* Navigation bar, loaded on every page by Layout.astro: same links and layout,
+   in the hero's palette and type. The hero (hero.css) also uses these variables. */
+@import "@fontsource-variable/montserrat/wght.css";
+
+:root {
+  --hero-green: #263d2d; /* the site's dark green (same as --color-ink) */
+  --hero-umber: #4f3a25;
+  --hero-gutter: clamp(20px, 3vw, 60px);
+  --font-name: "Montserrat Variable", "Arial Black", sans-serif;
+}
+
+.site-header { background: rgb(240 225 200 / 96%); color: var(--hero-umber); border-color: #cdb38d; }
+.header-inner { width: calc(100% - var(--hero-gutter) * 2); max-width: none; }
+.site-header .nav-link { color: #7a5c3b; font-family: var(--font-name); font-size: 12px; font-weight: 700; letter-spacing: .12em; text-transform: uppercase; }
+.site-header .nav-link:hover, .site-header .nav-link[aria-current] { color: var(--hero-green); }
+.site-header .desktop-nav .nav-link::after { height: 2px; background: var(--hero-green); }
+.site-header .nav-connect { border-color: var(--hero-green); border-radius: 0; background: var(--hero-green); color: #fff3df; }
+.site-header .nav-connect:hover, .site-header .nav-connect[aria-current] { background: #415638; }
+.site-header .mobile-menu summary { font-family: var(--font-name); font-weight: 700; letter-spacing: .12em; text-transform: uppercase; font-size: 12px; }
+.site-header .mobile-menu[open] summary { color: var(--hero-green); }
+
+@media (max-width: 760px) {
+  .site-header .mobile-menu nav { background: #f0e1c8; border-color: #cdb38d; }
+  .site-header .mobile-menu .nav-link { font-size: 13px; }
+  .site-header .mobile-menu .nav-link[aria-current] { background: rgb(38 61 45 / 10%); }
+}
