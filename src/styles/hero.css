@@ -28,6 +28,10 @@
 
 .dev-hero-word { position: absolute; z-index: 2; left: 0; right: 0; top: 14%; color: var(--hero-green); font-family: var(--font-poster); font-size: min(19.4vw, 36dvh); line-height: .8; transform: scaleY(1.12); transform-origin: top; letter-spacing: .005em; text-align: center; text-transform: uppercase; white-space: nowrap; user-select: none; }
 
+/* Text scramble (script in Hero.astro): the random character sits centred over the hidden real letter. */
+.dev-hero-word > span { position: relative; display: inline-block; white-space: pre; }
+.dev-hero-word > span[data-scramble] { color: transparent; }
+.dev-hero-word > span[data-scramble]::after { content: attr(data-scramble); position: absolute; top: 0; left: 50%; translate: -50% 0; color: var(--hero-green); }
 
 .dev-hero-name { position: absolute; z-index: 4; left: var(--hero-gutter); right: var(--hero-gutter); bottom: 2.5%; color: var(--hero-cream); font-family: var(--font-hero-name); font-size: min(6.1vw, 11dvh); font-weight: 900; line-height: 1; letter-spacing: -.015em; transform: scaleY(1.35); transform-origin: bottom; text-transform: uppercase; white-space: nowrap; }
 
